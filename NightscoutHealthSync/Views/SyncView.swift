@@ -5,6 +5,7 @@ struct SyncView: View {
     let modelContainer: ModelContainer
 
     @Environment(SettingsStore.self) private var settings
+    @Query(sort: \SyncProgressRecord.dataTypeRaw) private var progressRecords: [SyncProgressRecord]
     @State private var preset: BackfillPreset = .last24Hours
     @State private var customStart = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
     @State private var customEnd = Date()
@@ -48,11 +49,17 @@ struct SyncView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Section("Sync-Fortschritt") {
+                    ForEach(progressStates) { state in
+                        SyncProgressRow(state: state)
+                    }
+                }
+
                 Section {
                     Button {
-                        runSync(trigger: preset == .last24Hours ? .manual : .backfill)
+                        runSelectedSync()
                     } label: {
-                        Label(isRunning ? "Läuft" : "Synchronisieren", systemImage: "arrow.triangle.2.circlepath")
+                        Label(isRunning ? "Läuft" : syncButtonTitle, systemImage: "arrow.triangle.2.circlepath")
                     }
                     .disabled(isRunning)
 
@@ -64,6 +71,20 @@ struct SyncView: View {
                 }
             }
             .navigationTitle("Sync")
+        }
+    }
+
+    private var syncButtonTitle: String {
+        preset == .sinceLastSync ? "Seit letztem Sync synchronisieren" : "Zeitraum synchronisieren"
+    }
+
+    private var progressStates: [SyncProgressDisplayState] {
+        SyncDataType.allCases.map { dataType in
+            SyncProgressDisplayState(
+                dataType: dataType,
+                isSelected: settings.selectedDataTypes.contains(dataType),
+                record: progressRecord(for: dataType)
+            )
         }
     }
 
@@ -79,6 +100,32 @@ struct SyncView: View {
         }
     }
 
+    private func progressRecord(for dataType: SyncDataType) -> SyncProgressRecord? {
+        progressRecords.first { $0.dataTypeRaw == dataType.rawValue }
+    }
+
+    private func runSelectedSync() {
+        if preset == .sinceLastSync {
+            runGapClosing()
+        } else {
+            runSync(trigger: preset == .last24Hours ? .manual : .backfill)
+        }
+    }
+
+    private func runGapClosing() {
+        isRunning = true
+        statusMessage = nil
+        let snapshot = settings.snapshot()
+
+        Task {
+            let engine = SyncEngine(modelContainer: modelContainer, settings: snapshot)
+            let result = await engine.runClosingGaps(trigger: .manual)
+            await MainActor.run {
+                finishRun(result)
+            }
+        }
+    }
+
     private func runSync(trigger: SyncTrigger) {
         isRunning = true
         statusMessage = nil
@@ -89,11 +136,40 @@ struct SyncView: View {
             let engine = SyncEngine(modelContainer: modelContainer, settings: snapshot)
             let result = await engine.run(range: interval, trigger: trigger)
             await MainActor.run {
-                isRunning = false
-                statusMessage = "Importiert: \(result.totalImported), Duplikate: \(result.skippedDuplicates), Fehler: \(result.failedEntries)"
-                BackgroundSyncScheduler.scheduleAppRefresh(enabled: settings.automaticRefreshEnabled)
-                BackgroundSyncScheduler.scheduleProcessing(enabled: settings.automaticRefreshEnabled)
+                finishRun(result)
             }
         }
+    }
+
+    private func finishRun(_ result: SyncRunResult) {
+        isRunning = false
+        statusMessage = "Importiert: \(result.totalImported), Duplikate: \(result.skippedDuplicates), Fehler: \(result.failedEntries)"
+        BackgroundSyncScheduler.scheduleAppRefresh(enabled: settings.automaticRefreshEnabled)
+        BackgroundSyncScheduler.scheduleProcessing(enabled: settings.automaticRefreshEnabled)
+    }
+}
+
+private struct SyncProgressRow: View {
+    let state: SyncProgressDisplayState
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: state.dataType.symbolName)
+                .frame(width: 28)
+                .foregroundStyle(state.isSelected ? Color.accentColor : Color.secondary)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(state.dataType.title)
+                    .font(.subheadline.weight(.semibold))
+                Text(state.processedText)
+                    .font(.caption)
+                if let attemptedText = state.attemptedText {
+                    Text(attemptedText)
+                        .font(.caption2)
+                }
+            }
+            .foregroundStyle(state.isSelected ? Color.primary : Color.secondary)
+        }
+        .padding(.vertical, 2)
     }
 }

@@ -9,26 +9,41 @@
 /* Begin PBXBuildFile section */
 		0DE5E39E628DC9255849703F /* PersistentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4C9E54A5C560B781CB440F1 /* PersistentModels.swift */; };
 		10175BB1B42FA46CE825DE87 /* LogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 393291C80829FDB297C7876E /* LogsView.swift */; };
+		15B51D3A3E1F71C2EDB0C325 /* SyncProgressDisplayState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4461D95B0022F2A8C764E041 /* SyncProgressDisplayState.swift */; };
+		1AFB5423EB16A135671D8F28 /* LogCSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3158EE87A6F816F7BC99F6C5 /* LogCSVExporter.swift */; };
 		1D62E8D613E5C330C5926439 /* HealthKitImportCandidate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 333063B49FD5C1374A8E1425 /* HealthKitImportCandidate.swift */; };
 		2A74B82A5DFD5F41B4D327B2 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A9FD68E3C8EE23AB96C201 /* DashboardView.swift */; };
+		33C6FA4B97364A06EBCEF66C /* NightscoutModelDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8027DF44A3278549D36E1BF0 /* NightscoutModelDecodingTests.swift */; };
 		36B4704D67485D50ACF2FBA3 /* NightscoutClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EF86A2D4B011826F02A837F /* NightscoutClient.swift */; };
+		3A0B01BDCCC2A52E56FC0A94 /* LogCSVExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEF00A700584BA7240E8214 /* LogCSVExporterTests.swift */; };
 		41380D525CB9E45C22B8C46B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5B7120B2B9E42033D6F4469F /* PrivacyInfo.xcprivacy */; };
 		4C728ABD2F13635E65808031 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F9051EC6B2E6B2461A94AA9 /* SettingsStore.swift */; };
+		59444EA200B3F6588A63DEC8 /* HealthKitDuplicateMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61E92945BC9193CFE1217B6E /* HealthKitDuplicateMatcher.swift */; };
 		6411CEA85AF40FDD07F56177 /* PayloadHasher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24EE23633F4157297B38CC20 /* PayloadHasher.swift */; };
 		72526BE7C61C329F0D7011E7 /* NightscoutMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = F462302C2CD75F50BBE48E17 /* NightscoutMapper.swift */; };
+		763C5B41FF53B07639F45F24 /* SyncProgressDisplayStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31307F7918B4498387E95830 /* SyncProgressDisplayStateTests.swift */; };
+		7B82FC1379FF7785C20CBF72 /* SyncProgressRecordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1292D33EAA8DE69AA1307A7 /* SyncProgressRecordTests.swift */; };
 		87FDB429D3A2ED43500FB1F7 /* AppTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82C9E052720516F801A28842 /* AppTypes.swift */; };
+		8BE2604C5AC01DD94F426E0F /* SharedModelContainerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB9919863A2A6167B2A2DFC /* SharedModelContainerTests.swift */; };
 		8E2994CAB6B771E0CFB96780 /* NightscoutHealthSyncApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53F63089B42AC58FF4174E6 /* NightscoutHealthSyncApp.swift */; };
 		90557F5BCC668EBB4EECABDB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6D6E3ADEB8B433A45438E92 /* RootView.swift */; };
+		95EFB2B15F3051130F80B8F2 /* SecurityUtilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CECF1CCDC9980C61FFF7249 /* SecurityUtilityTests.swift */; };
 		A18C749239064F2751BB09EC /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C79DF5D0A430A67C174DA6E /* KeychainService.swift */; };
 		A2B4553EBC9DA973C7A15E09 /* SyncLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1D8ECECF6B7B772A0CDF4E /* SyncLogger.swift */; };
 		AAB8F1BC57A8F2C44E20E4D4 /* Redactor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEEFD37893E6DC6B314DBABD /* Redactor.swift */; };
 		B11D16621A810571AE85562A /* NightscoutMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B4502A29F4229B5A2A77EAB /* NightscoutMapperTests.swift */; };
+		B26FA7D62B1F5FAC158EB8EC /* NightscoutClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329F1C37F65C28FADBB9DBAC /* NightscoutClientTests.swift */; };
 		BAB235FD2F20E6846BF8BA0E /* BackgroundSyncScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F6FD74BB7921424E50C957D /* BackgroundSyncScheduler.swift */; };
+		BE5D454B38C4EF5F48DBB1AD /* SyncRunResultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF63A907E98E1AF457642C7 /* SyncRunResultTests.swift */; };
+		BF5FD50E12A48CCD8CB1C6BC /* HealthKitImportCandidateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4749C6A7E056B1ACB93E1802 /* HealthKitImportCandidateTests.swift */; };
+		C88783E3193C2793522F76B7 /* HealthKitDuplicateMatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57C8D3D92C069622181539B8 /* HealthKitDuplicateMatcherTests.swift */; };
+		C961C28C9E1C934A122A05BC /* SettingsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52FE173CE7DDDE663B747C7 /* SettingsStoreTests.swift */; };
 		CC7EB1A0EB7ABB14BEADB431 /* HealthKitSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4060746E60FFEFB09E73F396 /* HealthKitSyncService.swift */; };
 		D0EB45857F5D312146ADBB2A /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4689C60C44D114F0C95FF066 /* SyncEngine.swift */; };
 		D642747E9B7FA0F989667DBE /* NightscoutModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A942C0AC6DD5105012833F4E /* NightscoutModels.swift */; };
 		DBC9523B7615058D494E1144 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B5F5D8AD4F1B3281EDBF33B /* SettingsView.swift */; };
 		DC33897F1A21106B5B0F8BCC /* SyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C196A3E728D900AB294CB0E /* SyncView.swift */; };
+		DCB770482A94E7086CBC6BC9 /* BackfillPresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412B515938C6FC9E2951D2D5 /* BackfillPresetTests.swift */; };
 		DDB0912406A20D2C8DBEFE07 /* RunNightscoutSyncIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 226161C276C69BC17D5039A2 /* RunNightscoutSyncIntent.swift */; };
 		E194C0CE8DFC92C87BE1D4AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1826D8BD15FEB03077206707 /* Assets.xcassets */; };
 		E87C3DB1D739159302ADF948 /* SharedModelContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E462D0A007F6D379CA156E51 /* SharedModelContainer.swift */; };
@@ -53,21 +68,36 @@
 		226161C276C69BC17D5039A2 /* RunNightscoutSyncIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunNightscoutSyncIntent.swift; sourceTree = "<group>"; };
 		24EE23633F4157297B38CC20 /* PayloadHasher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayloadHasher.swift; sourceTree = "<group>"; };
 		2C196A3E728D900AB294CB0E /* SyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncView.swift; sourceTree = "<group>"; };
+		31307F7918B4498387E95830 /* SyncProgressDisplayStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncProgressDisplayStateTests.swift; sourceTree = "<group>"; };
+		3158EE87A6F816F7BC99F6C5 /* LogCSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogCSVExporter.swift; sourceTree = "<group>"; };
+		329F1C37F65C28FADBB9DBAC /* NightscoutClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutClientTests.swift; sourceTree = "<group>"; };
 		333063B49FD5C1374A8E1425 /* HealthKitImportCandidate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitImportCandidate.swift; sourceTree = "<group>"; };
 		393291C80829FDB297C7876E /* LogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsView.swift; sourceTree = "<group>"; };
+		3BEF00A700584BA7240E8214 /* LogCSVExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogCSVExporterTests.swift; sourceTree = "<group>"; };
 		4060746E60FFEFB09E73F396 /* HealthKitSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitSyncService.swift; sourceTree = "<group>"; };
+		412B515938C6FC9E2951D2D5 /* BackfillPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackfillPresetTests.swift; sourceTree = "<group>"; };
+		4461D95B0022F2A8C764E041 /* SyncProgressDisplayState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncProgressDisplayState.swift; sourceTree = "<group>"; };
 		4689C60C44D114F0C95FF066 /* SyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEngine.swift; sourceTree = "<group>"; };
+		4749C6A7E056B1ACB93E1802 /* HealthKitImportCandidateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitImportCandidateTests.swift; sourceTree = "<group>"; };
+		4CECF1CCDC9980C61FFF7249 /* SecurityUtilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityUtilityTests.swift; sourceTree = "<group>"; };
 		4EF86A2D4B011826F02A837F /* NightscoutClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutClient.swift; sourceTree = "<group>"; };
+		57C8D3D92C069622181539B8 /* HealthKitDuplicateMatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitDuplicateMatcherTests.swift; sourceTree = "<group>"; };
 		5B7120B2B9E42033D6F4469F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		5FB9919863A2A6167B2A2DFC /* SharedModelContainerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedModelContainerTests.swift; sourceTree = "<group>"; };
+		61E92945BC9193CFE1217B6E /* HealthKitDuplicateMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitDuplicateMatcher.swift; sourceTree = "<group>"; };
 		6B5F5D8AD4F1B3281EDBF33B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		6F6FD74BB7921424E50C957D /* BackgroundSyncScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundSyncScheduler.swift; sourceTree = "<group>"; };
+		8027DF44A3278549D36E1BF0 /* NightscoutModelDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutModelDecodingTests.swift; sourceTree = "<group>"; };
 		82C9E052720516F801A28842 /* AppTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTypes.swift; sourceTree = "<group>"; };
 		89A9FD68E3C8EE23AB96C201 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		8D1D8ECECF6B7B772A0CDF4E /* SyncLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncLogger.swift; sourceTree = "<group>"; };
 		97A9C97A7558037A7DA895E0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A942C0AC6DD5105012833F4E /* NightscoutModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutModels.swift; sourceTree = "<group>"; };
+		AAF63A907E98E1AF457642C7 /* SyncRunResultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRunResultTests.swift; sourceTree = "<group>"; };
+		B1292D33EAA8DE69AA1307A7 /* SyncProgressRecordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncProgressRecordTests.swift; sourceTree = "<group>"; };
 		B53F63089B42AC58FF4174E6 /* NightscoutHealthSyncApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutHealthSyncApp.swift; sourceTree = "<group>"; };
 		B72B442CB1BD492735F041E5 /* NightscoutHealthSync.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NightscoutHealthSync.entitlements; sourceTree = "<group>"; };
+		C52FE173CE7DDDE663B747C7 /* SettingsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStoreTests.swift; sourceTree = "<group>"; };
 		C6D6E3ADEB8B433A45438E92 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		CD887E9D3C30D2EED3E5C2C3 /* NightscoutHealthSyncTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NightscoutHealthSyncTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DEEFD37893E6DC6B314DBABD /* Redactor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Redactor.swift; sourceTree = "<group>"; };
@@ -111,9 +141,11 @@
 			isa = PBXGroup;
 			children = (
 				6F6FD74BB7921424E50C957D /* BackgroundSyncScheduler.swift */,
+				61E92945BC9193CFE1217B6E /* HealthKitDuplicateMatcher.swift */,
 				333063B49FD5C1374A8E1425 /* HealthKitImportCandidate.swift */,
 				4060746E60FFEFB09E73F396 /* HealthKitSyncService.swift */,
 				0C79DF5D0A430A67C174DA6E /* KeychainService.swift */,
+				3158EE87A6F816F7BC99F6C5 /* LogCSVExporter.swift */,
 				4EF86A2D4B011826F02A837F /* NightscoutClient.swift */,
 				F462302C2CD75F50BBE48E17 /* NightscoutMapper.swift */,
 				A942C0AC6DD5105012833F4E /* NightscoutModels.swift */,
@@ -138,7 +170,19 @@
 		644D96D318AB231B0F153FF4 /* NightscoutHealthSyncTests */ = {
 			isa = PBXGroup;
 			children = (
+				412B515938C6FC9E2951D2D5 /* BackfillPresetTests.swift */,
+				57C8D3D92C069622181539B8 /* HealthKitDuplicateMatcherTests.swift */,
+				4749C6A7E056B1ACB93E1802 /* HealthKitImportCandidateTests.swift */,
+				3BEF00A700584BA7240E8214 /* LogCSVExporterTests.swift */,
+				329F1C37F65C28FADBB9DBAC /* NightscoutClientTests.swift */,
 				1B4502A29F4229B5A2A77EAB /* NightscoutMapperTests.swift */,
+				8027DF44A3278549D36E1BF0 /* NightscoutModelDecodingTests.swift */,
+				4CECF1CCDC9980C61FFF7249 /* SecurityUtilityTests.swift */,
+				C52FE173CE7DDDE663B747C7 /* SettingsStoreTests.swift */,
+				5FB9919863A2A6167B2A2DFC /* SharedModelContainerTests.swift */,
+				31307F7918B4498387E95830 /* SyncProgressDisplayStateTests.swift */,
+				B1292D33EAA8DE69AA1307A7 /* SyncProgressRecordTests.swift */,
+				AAF63A907E98E1AF457642C7 /* SyncRunResultTests.swift */,
 			);
 			path = NightscoutHealthSyncTests;
 			sourceTree = "<group>";
@@ -165,6 +209,7 @@
 				82C9E052720516F801A28842 /* AppTypes.swift */,
 				F4C9E54A5C560B781CB440F1 /* PersistentModels.swift */,
 				E462D0A007F6D379CA156E51 /* SharedModelContainer.swift */,
+				4461D95B0022F2A8C764E041 /* SyncProgressDisplayState.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -266,9 +311,11 @@
 				87FDB429D3A2ED43500FB1F7 /* AppTypes.swift in Sources */,
 				BAB235FD2F20E6846BF8BA0E /* BackgroundSyncScheduler.swift in Sources */,
 				2A74B82A5DFD5F41B4D327B2 /* DashboardView.swift in Sources */,
+				59444EA200B3F6588A63DEC8 /* HealthKitDuplicateMatcher.swift in Sources */,
 				1D62E8D613E5C330C5926439 /* HealthKitImportCandidate.swift in Sources */,
 				CC7EB1A0EB7ABB14BEADB431 /* HealthKitSyncService.swift in Sources */,
 				A18C749239064F2751BB09EC /* KeychainService.swift in Sources */,
+				1AFB5423EB16A135671D8F28 /* LogCSVExporter.swift in Sources */,
 				10175BB1B42FA46CE825DE87 /* LogsView.swift in Sources */,
 				36B4704D67485D50ACF2FBA3 /* NightscoutClient.swift in Sources */,
 				8E2994CAB6B771E0CFB96780 /* NightscoutHealthSyncApp.swift in Sources */,
@@ -284,6 +331,7 @@
 				E87C3DB1D739159302ADF948 /* SharedModelContainer.swift in Sources */,
 				D0EB45857F5D312146ADBB2A /* SyncEngine.swift in Sources */,
 				A2B4553EBC9DA973C7A15E09 /* SyncLogger.swift in Sources */,
+				15B51D3A3E1F71C2EDB0C325 /* SyncProgressDisplayState.swift in Sources */,
 				DC33897F1A21106B5B0F8BCC /* SyncView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -292,7 +340,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DCB770482A94E7086CBC6BC9 /* BackfillPresetTests.swift in Sources */,
+				C88783E3193C2793522F76B7 /* HealthKitDuplicateMatcherTests.swift in Sources */,
+				BF5FD50E12A48CCD8CB1C6BC /* HealthKitImportCandidateTests.swift in Sources */,
+				3A0B01BDCCC2A52E56FC0A94 /* LogCSVExporterTests.swift in Sources */,
+				B26FA7D62B1F5FAC158EB8EC /* NightscoutClientTests.swift in Sources */,
 				B11D16621A810571AE85562A /* NightscoutMapperTests.swift in Sources */,
+				33C6FA4B97364A06EBCEF66C /* NightscoutModelDecodingTests.swift in Sources */,
+				95EFB2B15F3051130F80B8F2 /* SecurityUtilityTests.swift in Sources */,
+				C961C28C9E1C934A122A05BC /* SettingsStoreTests.swift in Sources */,
+				8BE2604C5AC01DD94F426E0F /* SharedModelContainerTests.swift in Sources */,
+				763C5B41FF53B07639F45F24 /* SyncProgressDisplayStateTests.swift in Sources */,
+				7B82FC1379FF7785C20CBF72 /* SyncProgressRecordTests.swift in Sources */,
+				BE5D454B38C4EF5F48DBB1AD /* SyncRunResultTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -436,6 +496,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -445,7 +506,7 @@
 				PRODUCT_MODULE_NAME = NightscoutHealthSyncTests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NightscoutHealthSync.app/NightscoutHealthSync";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nightscout Health Sync.app/Nightscout Health Sync";
 			};
 			name = Debug;
 		};
@@ -475,6 +536,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -484,7 +546,7 @@
 				PRODUCT_MODULE_NAME = NightscoutHealthSyncTests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NightscoutHealthSync.app/NightscoutHealthSync";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nightscout Health Sync.app/Nightscout Health Sync";
 			};
 			name = Release;
 		};

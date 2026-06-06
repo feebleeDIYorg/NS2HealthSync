@@ -116,3 +116,33 @@ final class ImportedSampleRecord {
         SyncDataType(rawValue: dataTypeRaw) ?? .glucose
     }
 }
+
+@Model
+final class SyncProgressRecord {
+    @Attribute(.unique) var dataTypeRaw: String
+    var lastFullyProcessedNightscoutDate: Date?
+    var lastAttemptedFromDate: Date?
+    var lastAttemptedToDate: Date?
+    var lastSuccessfulRunAt: Date?
+    var updatedAt: Date
+
+    init(
+        dataType: SyncDataType,
+        lastFullyProcessedNightscoutDate: Date? = nil,
+        lastAttemptedFromDate: Date? = nil,
+        lastAttemptedToDate: Date? = nil,
+        lastSuccessfulRunAt: Date? = nil,
+        updatedAt: Date = Date()
+    ) {
+        self.dataTypeRaw = dataType.rawValue
+        self.lastFullyProcessedNightscoutDate = lastFullyProcessedNightscoutDate
+        self.lastAttemptedFromDate = lastAttemptedFromDate
+        self.lastAttemptedToDate = lastAttemptedToDate
+        self.lastSuccessfulRunAt = lastSuccessfulRunAt
+        self.updatedAt = updatedAt
+    }
+
+    var dataType: SyncDataType {
+        SyncDataType(rawValue: dataTypeRaw) ?? .glucose
+    }
+}

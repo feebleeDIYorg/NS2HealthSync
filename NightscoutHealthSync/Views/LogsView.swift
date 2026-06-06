@@ -68,8 +68,13 @@ struct LogsView: View {
 }
 
 struct LogExportFile: Transferable {
-    let logs: [SyncLogEntry]
-    let statistics: [SyncStatistic]
+    private let logs: [LogSnapshot]
+    private let statistics: [StatisticSnapshot]
+
+    init(logs: [SyncLogEntry], statistics: [SyncStatistic]) {
+        self.logs = logs.map { LogSnapshot(entry: $0) }
+        self.statistics = statistics.map { StatisticSnapshot(statistic: $0) }
+    }
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { export in
@@ -79,43 +84,67 @@ struct LogExportFile: Transferable {
     }
 
     private var csv: String {
-        var rows = [
-            ["section", "date", "level", "category", "message", "details"],
-            ["statistics", "", "", "", "", ""]
-        ]
+        LogCSVExporter.csv(
+            logs: logs.map(\.exportRow),
+            statistics: statistics.map(\.exportRow)
+        )
+    }
+}
 
-        for statistic in statistics {
-            rows.append([
-                "statistic",
-                statistic.startedAt.ISO8601Format(),
-                statistic.statusRaw,
-                statistic.trigger.title,
-                "imported=\(statistic.totalImported); duplicates=\(statistic.skippedDuplicates); corrected=\(statistic.correctedEntries); failed=\(statistic.failedEntries)",
-                ""
-            ])
-        }
+private struct LogSnapshot: Sendable {
+    let createdAt: Date
+    let levelTitle: String
+    let category: String
+    let message: String
+    let details: String?
 
-        rows.append(["logs", "", "", "", "", ""])
-
-        for log in logs {
-            rows.append([
-                "log",
-                log.createdAt.ISO8601Format(),
-                log.level.title,
-                log.category,
-                log.message,
-                log.details ?? ""
-            ])
-        }
-
-        return rows.map { row in
-            row.map(Self.escape).joined(separator: ",")
-        }
-        .joined(separator: "\n")
+    init(entry: SyncLogEntry) {
+        self.createdAt = entry.createdAt
+        self.levelTitle = entry.level.title
+        self.category = entry.category
+        self.message = entry.message
+        self.details = entry.details
     }
 
-    private static func escape(_ value: String) -> String {
-        let escaped = value.replacingOccurrences(of: "\"", with: "\"\"")
-        return "\"\(escaped)\""
+    var exportRow: LogCSVExporter.LogRow {
+        LogCSVExporter.LogRow(
+            createdAt: createdAt,
+            levelTitle: levelTitle,
+            category: category,
+            message: message,
+            details: details
+        )
+    }
+}
+
+private struct StatisticSnapshot: Sendable {
+    let startedAt: Date
+    let status: String
+    let triggerTitle: String
+    let totalImported: Int
+    let skippedDuplicates: Int
+    let correctedEntries: Int
+    let failedEntries: Int
+
+    init(statistic: SyncStatistic) {
+        self.startedAt = statistic.startedAt
+        self.status = statistic.statusRaw
+        self.triggerTitle = statistic.trigger.title
+        self.totalImported = statistic.totalImported
+        self.skippedDuplicates = statistic.skippedDuplicates
+        self.correctedEntries = statistic.correctedEntries
+        self.failedEntries = statistic.failedEntries
+    }
+
+    var exportRow: LogCSVExporter.StatisticRow {
+        LogCSVExporter.StatisticRow(
+            startedAt: startedAt,
+            status: status,
+            triggerTitle: triggerTitle,
+            totalImported: totalImported,
+            skippedDuplicates: skippedDuplicates,
+            correctedEntries: correctedEntries,
+            failedEntries: failedEntries
+        )
     }
 }

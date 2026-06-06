@@ -42,7 +42,9 @@ enum AuthMethod: String, CaseIterable, Codable, Identifiable {
 }
 
 enum BackfillPreset: String, CaseIterable, Identifiable {
+    case sinceLastSync
     case last24Hours
+    case last48Hours
     case last7Days
     case last30Days
     case last90Days
@@ -54,7 +56,9 @@ enum BackfillPreset: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .sinceLastSync: "Seit letztem Sync"
         case .last24Hours: "24 Stunden"
+        case .last48Hours: "48 Stunden"
         case .last7Days: "7 Tage"
         case .last30Days: "30 Tage"
         case .last90Days: "90 Tage"
@@ -69,8 +73,12 @@ enum BackfillPreset: String, CaseIterable, Identifiable {
         let start: Date
 
         switch self {
+        case .sinceLastSync:
+            start = now
         case .last24Hours:
             start = calendar.date(byAdding: .hour, value: -24, to: now) ?? now.addingTimeInterval(-86_400)
+        case .last48Hours:
+            start = calendar.date(byAdding: .hour, value: -48, to: now) ?? now.addingTimeInterval(-172_800)
         case .last7Days:
             start = calendar.date(byAdding: .day, value: -7, to: now) ?? now.addingTimeInterval(-604_800)
         case .last30Days:

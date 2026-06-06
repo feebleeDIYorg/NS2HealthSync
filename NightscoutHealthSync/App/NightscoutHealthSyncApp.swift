@@ -29,9 +29,10 @@ struct NightscoutHealthSyncApp: App {
                 }
         }
         .backgroundTask(.appRefresh(AppConstants.refreshTaskIdentifier)) {
-            await BackgroundSyncRunner.run(trigger: .backgroundRefresh, modelContainer: modelContainer)
+            _ = await BackgroundSyncRunner.run(trigger: .backgroundRefresh, modelContainer: modelContainer)
             await MainActor.run {
                 BackgroundSyncScheduler.scheduleAppRefresh(enabled: settingsStore.automaticRefreshEnabled)
+                BackgroundSyncScheduler.scheduleProcessing(enabled: settingsStore.automaticRefreshEnabled)
             }
         }
     }

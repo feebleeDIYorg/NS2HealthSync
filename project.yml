@@ -52,6 +52,7 @@ targets:
       path: NightscoutHealthSync/NightscoutHealthSync.entitlements
       properties:
         com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.background-delivery: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.local.NightscoutHealthSync
@@ -72,3 +73,15 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.local.NightscoutHealthSyncTests
         PRODUCT_MODULE_NAME: NightscoutHealthSyncTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Nightscout Health Sync.app/Nightscout Health Sync"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  NightscoutHealthSync:
+    build:
+      targets:
+        NightscoutHealthSync: all
+        NightscoutHealthSyncTests: [test]
+    test:
+      targets:
+        - NightscoutHealthSyncTests

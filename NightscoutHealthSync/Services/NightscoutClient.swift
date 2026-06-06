@@ -18,7 +18,7 @@ enum NightscoutClientError: LocalizedError {
         case .missingCredential:
             "Zugangsdaten fehlen."
         case .badResponse(let status, let body):
-            "Nightscout antwortete mit Status \(status): \(body)"
+            "Nightscout antwortete mit Status \(status): \(Redactor.redact(body) ?? "")"
         }
     }
 }
@@ -30,7 +30,7 @@ struct NightscoutClientConfiguration {
     let allowHTTPForLocalTesting: Bool
 }
 
-final class NightscoutClient {
+final class NightscoutClient: @unchecked Sendable {
     private let configuration: NightscoutClientConfiguration
     private let decoder = JSONDecoder()
 
@@ -66,7 +66,7 @@ final class NightscoutClient {
         return try await get(path: ["treatments.json"], queryItems: queryItems)
     }
 
-    private func get<Response: Decodable>(path: [String], queryItems: [URLQueryItem]) async throws -> Response {
+    func makeRequest(path: [String], queryItems: [URLQueryItem]) throws -> URLRequest {
         var components = URLComponents(url: try apiURL(path: path), resolvingAgainstBaseURL: false)
         var items = queryItems
         if configuration.authMethod == .accessToken, let credential = configuration.credential?.trimmedNonEmpty {
@@ -86,7 +86,11 @@ final class NightscoutClient {
             }
             request.setValue(PayloadHasher.sha1Hex(credential), forHTTPHeaderField: "api-secret")
         }
+        return request
+    }
 
+    private func get<Response: Decodable>(path: [String], queryItems: [URLQueryItem]) async throws -> Response {
+        let request = try makeRequest(path: path, queryItems: queryItems)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse else {
             throw NightscoutClientError.badResponse(-1, "Keine HTTP-Antwort")
@@ -101,25 +105,23 @@ final class NightscoutClient {
     }
 
     private func apiURL(path: [String]) throws -> URL {
-        guard let base = normalizedBaseURL() else {
-            throw NightscoutClientError.missingURL
-        }
+        let base = try normalizedBaseURL()
         return path.reduce(base) { partial, component in
             partial.appendingPathComponent(component)
         }
     }
 
-    private func normalizedBaseURL() -> URL? {
+    private func normalizedBaseURL() throws -> URL {
         var input = configuration.baseURLString.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !input.isEmpty else { return nil }
+        guard !input.isEmpty else { throw NightscoutClientError.missingURL }
         if !input.contains("://") {
             input = "https://\(input)"
         }
         guard var components = URLComponents(string: input), let scheme = components.scheme?.lowercased() else {
-            return nil
+            throw NightscoutClientError.invalidURL(configuration.baseURLString)
         }
         if scheme != "https" && !(configuration.allowHTTPForLocalTesting && scheme == "http") {
-            return nil
+            throw NightscoutClientError.insecureURL
         }
 
         var path = components.path
@@ -132,7 +134,10 @@ final class NightscoutClient {
         components.path = path
         components.query = nil
         components.fragment = nil
-        return components.url
+        guard let url = components.url else {
+            throw NightscoutClientError.invalidURL(configuration.baseURLString)
+        }
+        return url
     }
 }
 

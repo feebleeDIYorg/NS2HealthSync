@@ -61,7 +61,7 @@ final class HealthKitSyncService {
         if let exact = existingSamples.first(where: { sample in
             (sample.metadata?[HKMetadataKeyExternalUUID] as? String) == candidate.externalID
         }) {
-            if sampleMatches(exact, candidate: candidate) {
+            if HealthKitDuplicateMatcher.exactPayloadMatches(exact, candidate: candidate) {
                 return .skippedDuplicate
             }
 
@@ -74,7 +74,9 @@ final class HealthKitSyncService {
             return .skippedDuplicate
         }
 
-        if existingSamples.contains(where: { sample in heuristicDuplicate(sample, candidate: candidate) }) {
+        if existingSamples.contains(where: { sample in
+            HealthKitDuplicateMatcher.isHeuristicDuplicate(sample, candidate: candidate)
+        }) {
             return .skippedDuplicate
         }
 
@@ -151,45 +153,6 @@ final class HealthKitSyncService {
                 }
             }
         }
-    }
-
-    private func sampleMatches(_ sample: HKQuantitySample, candidate: HealthKitImportCandidate) -> Bool {
-        if let payloadHash = sample.metadata?["NightscoutPayloadHash"] as? String {
-            return payloadHash == candidate.payloadHash
-        }
-
-        let startMatches = abs(sample.startDate.timeIntervalSince(candidate.startDate)) < 1
-        let endMatches = abs(sample.endDate.timeIntervalSince(candidate.endDate)) < 1
-
-        return abs(sample.quantity.doubleValue(for: candidate.unit) - candidate.quantity) <= candidate.quantityTolerance
-            && startMatches
-            && endMatches
-            && insulinReasonMatches(sample, candidate: candidate, requiresExplicitReason: true)
-    }
-
-    private func heuristicDuplicate(_ sample: HKQuantitySample, candidate: HealthKitImportCandidate) -> Bool {
-        let dateDelta = abs(sample.startDate.timeIntervalSince(candidate.startDate))
-        guard dateDelta <= candidate.duplicateWindow else {
-            return false
-        }
-
-        let quantityDelta = abs(sample.quantity.doubleValue(for: candidate.unit) - candidate.quantity)
-        return quantityDelta <= candidate.quantityTolerance
-            && insulinReasonMatches(sample, candidate: candidate, requiresExplicitReason: false)
-    }
-
-    private func insulinReasonMatches(
-        _ sample: HKQuantitySample,
-        candidate: HealthKitImportCandidate,
-        requiresExplicitReason: Bool
-    ) -> Bool {
-        guard let expectedReason = candidate.insulinDeliveryReason else {
-            return true
-        }
-        guard let rawReason = sample.metadata?[HKMetadataKeyInsulinDeliveryReason] as? Int else {
-            return !requiresExplicitReason
-        }
-        return rawReason == expectedReason.rawValue
     }
 
     private func isOwnedByThisApp(_ sample: HKQuantitySample) -> Bool {

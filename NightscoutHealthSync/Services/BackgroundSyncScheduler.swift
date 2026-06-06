@@ -67,9 +67,7 @@ enum BackgroundSyncRunner {
             return SyncRunResult()
         }
 
-        let endDate = Date()
-        let startDate = Calendar.current.date(byAdding: .hour, value: -12, to: endDate) ?? endDate.addingTimeInterval(-43_200)
         let engine = SyncEngine(modelContainer: modelContainer, settings: snapshot)
-        return await engine.run(range: DateInterval(start: startDate, end: endDate), trigger: trigger)
+        return await engine.runClosingGaps(trigger: trigger)
     }
 }

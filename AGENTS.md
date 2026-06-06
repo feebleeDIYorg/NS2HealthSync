@@ -32,6 +32,7 @@ If simulator access fails locally, check Xcode/CoreSimulator state before assumi
 - Prefer existing SwiftUI, SwiftData, and `@MainActor` patterns over introducing new frameworks.
 - Keep sync behavior idempotent. `HealthKitImportCandidate.externalKey`, payload hashes, and `ImportedSampleRecord` are central to duplicate detection/correction.
 - Preserve HealthKit protected-data handling. Sync may return `.deferred` or `.partial` when protected health data becomes unavailable.
+- Preserve automated gap-closing semantics. Sync progress is tracked per data type and must only advance after the relevant Nightscout window or chunk was fully processed.
 - Use `NightscoutMapper` for Nightscout-to-HealthKit candidate conversion and add mapper tests for new treatment or entry behavior.
 - Keep credentials in `KeychainService`/`SettingsStore`; do not log raw secrets. Use `Redactor` patterns for sensitive details.
 - Keep Nightscout URL normalization and auth behavior in `NightscoutClient`.
