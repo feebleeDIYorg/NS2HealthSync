@@ -1,0 +1,74 @@
+name: NightscoutHealthSync
+options:
+  minimumXcodeGenVersion: 2.42.0
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: 6.0
+    CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED: YES
+targets:
+  NightscoutHealthSync:
+    type: application
+    platform: iOS
+    sources:
+      - path: NightscoutHealthSync
+    resources:
+      - path: NightscoutHealthSync/Resources
+    info:
+      path: NightscoutHealthSync/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: "$(DEVELOPMENT_LANGUAGE)"
+        CFBundleDisplayName: Nightscout Sync
+        CFBundleExecutable: "$(EXECUTABLE_NAME)"
+        CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)"
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundleName: "$(PRODUCT_NAME)"
+        CFBundlePackageType: APPL
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        NSHealthShareUsageDescription: Nightscout Sync liest Glukose-, Kohlenhydrat- und Insulindaten aus Apple Health, um Duplikate vor dem Import zu erkennen.
+        NSHealthUpdateUsageDescription: Nightscout Sync schreibt Glukose-, Kohlenhydrat- und Insulindaten aus deinem Nightscout-Server in Apple Health.
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.local.NightscoutHealthSync.refresh
+          - com.local.NightscoutHealthSync.processing
+        UIBackgroundModes:
+          - fetch
+          - processing
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    entitlements:
+      path: NightscoutHealthSync/NightscoutHealthSync.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.NightscoutHealthSync
+        PRODUCT_NAME: Nightscout Health Sync
+        PRODUCT_MODULE_NAME: NightscoutHealthSync
+        INFOPLIST_FILE: NightscoutHealthSync/Info.plist
+        CODE_SIGN_ENTITLEMENTS: NightscoutHealthSync/NightscoutHealthSync.entitlements
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  NightscoutHealthSyncTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: NightscoutHealthSyncTests
+    dependencies:
+      - target: NightscoutHealthSync
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.NightscoutHealthSyncTests
+        PRODUCT_MODULE_NAME: NightscoutHealthSyncTests
