@@ -134,6 +134,8 @@ enum SyncRunStatus: String, Codable {
     case partial
     case failed
     case deferred
+    /// Nicht gestartet, weil bereits ein anderer Sync lief.
+    case skipped
 }
 
 enum NightscoutGlucoseUnit: String, Codable {

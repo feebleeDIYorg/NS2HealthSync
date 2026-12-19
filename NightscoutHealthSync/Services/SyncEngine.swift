@@ -20,6 +20,43 @@ final class SyncEngine {
     }
 
     func run(range: DateInterval, trigger: SyncTrigger) async -> SyncRunResult {
+        await exclusively(trigger: trigger) {
+            await performRun(range: range, trigger: trigger)
+        }
+    }
+
+    func runClosingGaps(trigger: SyncTrigger, now: Date = Date()) async -> SyncRunResult {
+        await exclusively(trigger: trigger) {
+            await performClosingGaps(trigger: trigger, now: now)
+        }
+    }
+
+    /// Stellt sicher, dass nie zwei Syncs gleichzeitig laufen (manuell, Backfill, Kurzbefehl,
+    /// Hintergrund). Läuft bereits einer, wird der neue nicht gestartet, sondern mit `.skipped`
+    /// beendet. Sonst könnten beide Läufe dieselben Einträge vor dem Speichern als „nicht
+    /// vorhanden“ sehen und doppelt in Apple Health schreiben.
+    private func exclusively(
+        trigger: SyncTrigger,
+        _ operation: () async -> SyncRunResult
+    ) async -> SyncRunResult {
+        let coordinator = SyncCoordinator.shared
+        guard coordinator.begin(trigger) else {
+            let context = ModelContext(modelContainer)
+            let running = coordinator.runningTrigger.map { " (\($0.title))" } ?? ""
+            SyncLogger(modelContext: context).log(
+                .info,
+                category: "Sync",
+                "Sync (\(trigger.title)) übersprungen: Es läuft bereits ein Sync\(running)."
+            )
+            var result = SyncRunResult()
+            result.status = .skipped
+            return result
+        }
+        defer { coordinator.end() }
+        return await operation()
+    }
+
+    private func performRun(range: DateInterval, trigger: SyncTrigger) async -> SyncRunResult {
         let context = ModelContext(modelContainer)
         let logger = SyncLogger(modelContext: context)
         let startedAt = Date()
@@ -175,7 +212,7 @@ final class SyncEngine {
         return result
     }
 
-    func runClosingGaps(trigger: SyncTrigger, now: Date = Date()) async -> SyncRunResult {
+    private func performClosingGaps(trigger: SyncTrigger, now: Date) async -> SyncRunResult {
         let context = ModelContext(modelContainer)
         let logger = SyncLogger(modelContext: context)
         let startedAt = Date()
@@ -623,7 +660,7 @@ final class SyncEngine {
 
     private func logLevel(for status: SyncRunStatus) -> SyncLogLevel {
         switch status {
-        case .success:
+        case .success, .skipped:
             .info
         case .partial, .deferred:
             .warning
@@ -636,6 +673,8 @@ final class SyncEngine {
         switch result.status {
         case .deferred:
             "Sync verschoben: HealthKit-Daten sind derzeit geschützt."
+        case .skipped:
+            "Sync übersprungen: Es läuft bereits ein Sync."
         case .failed:
             "Sync fehlgeschlagen."
         case .partial:
