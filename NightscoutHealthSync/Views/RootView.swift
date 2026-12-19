@@ -6,25 +6,21 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            DashboardView(modelContainer: modelContainer)
-                .tabItem {
-                    Label("Status", systemImage: "chart.bar.xaxis")
-                }
+            Tab("Übersicht", systemImage: "heart.text.square") {
+                DashboardView(modelContainer: modelContainer)
+            }
 
-            SyncView(modelContainer: modelContainer)
-                .tabItem {
-                    Label("Sync", systemImage: "arrow.triangle.2.circlepath")
-                }
+            Tab("Sync", systemImage: "arrow.triangle.2.circlepath") {
+                SyncView(modelContainer: modelContainer)
+            }
 
-            SettingsView(modelContainer: modelContainer)
-                .tabItem {
-                    Label("Server", systemImage: "server.rack")
-                }
+            Tab("Protokoll", systemImage: "list.bullet.rectangle.portrait") {
+                LogsView()
+            }
 
-            LogsView()
-                .tabItem {
-                    Label("Logs", systemImage: "list.bullet.rectangle")
-                }
+            Tab("Einstellungen", systemImage: "gearshape") {
+                SettingsView(modelContainer: modelContainer)
+            }
         }
     }
 }

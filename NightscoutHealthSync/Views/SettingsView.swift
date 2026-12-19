@@ -8,20 +8,31 @@ struct SettingsView: View {
     @Environment(SettingsStore.self) private var settings
     @State private var credentialDraft = ""
     @State private var isTestingConnection = false
-    @State private var statusMessage: String?
+    @State private var connectionResult: ConnectionResult?
+    @State private var healthMessage: String?
+    @State private var isConfirmingCredentialDeletion = false
+
+    private enum ConnectionResult {
+        case success(String)
+        case failure(String)
+    }
 
     var body: some View {
         @Bindable var settings = settings
 
         NavigationStack {
             Form {
-                Section("Nightscout") {
-                    TextField("https://dein-nightscout.example", text: $settings.baseURLString)
-                        .textInputAutocapitalization(.never)
-                        .keyboardType(.URL)
-                        .autocorrectionDisabled()
+                Section {
+                    LabeledContent("Adresse") {
+                        TextField("https://dein-nightscout.example", text: $settings.baseURLString)
+                            .multilineTextAlignment(.trailing)
+                            .textContentType(.URL)
+                            .textInputAutocapitalization(.never)
+                            .keyboardType(.URL)
+                            .autocorrectionDisabled()
+                    }
 
-                    Picker("Authentifizierung", selection: $settings.authMethod) {
+                    Picker("Anmeldung", selection: $settings.authMethod) {
                         ForEach(AuthMethod.allCases) { method in
                             Text(method.title).tag(method)
                         }
@@ -30,56 +41,104 @@ struct SettingsView: View {
                         credentialDraft = settings.credentialValue() ?? ""
                     }
 
-                    SecureField(settings.authMethod.title, text: $credentialDraft)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-
-                    Toggle("HTTP-Testmodus", isOn: $settings.allowHTTPForLocalTesting)
+                    LabeledContent(settings.authMethod.title) {
+                        SecureField("Erforderlich", text: $credentialDraft)
+                            .multilineTextAlignment(.trailing)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    }
+                } header: {
+                    Text("Nightscout-Server")
+                } footer: {
+                    Text("Der Zugang wird nur im Schlüsselbund dieses iPhones gespeichert.")
                 }
 
-                Section("Apple Health") {
-                    Button {
-                        requestHealthKitAuthorization()
-                    } label: {
-                        Label("Berechtigungen anfordern", systemImage: "heart.text.square")
+                Section {
+                    Button(action: saveAndTestConnection) {
+                        HStack {
+                            Text("Speichern und Verbindung prüfen")
+                            Spacer()
+                            if isTestingConnection {
+                                ProgressView()
+                            }
+                        }
                     }
+                    .disabled(isTestingConnection || settings.baseURLString.isEmpty || credentialDraft.isEmpty)
 
-                    Button {
-                        openAppSettings()
-                    } label: {
-                        Label("App-Einstellungen öffnen", systemImage: "gearshape")
+                    if let connectionResult {
+                        switch connectionResult {
+                        case .success(let message):
+                            Label(message, systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(.green)
+                        case .failure(let message):
+                            Label(message, systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.red)
+                        }
                     }
                 }
 
-                Section("Verbindung") {
-                    Button {
-                        saveAndTestConnection()
-                    } label: {
-                        Label(isTestingConnection ? "Prüfe" : "Speichern und prüfen", systemImage: "checkmark.seal")
+                Section {
+                    Button(action: requestHealthKitAuthorization) {
+                        Label {
+                            Text("Zugriff auf Health erlauben")
+                        } icon: {
+                            SettingsIcon(systemName: "heart.fill", tint: .pink)
+                        }
                     }
-                    .disabled(isTestingConnection)
 
-                    if let statusMessage {
-                        Text(statusMessage)
+                    Button(action: openAppSettings) {
+                        Label {
+                            Text("Berechtigungen in Einstellungen")
+                        } icon: {
+                            SettingsIcon(systemName: "gearshape.fill", tint: .gray)
+                        }
+                    }
+
+                    if let healthMessage {
+                        Text(healthMessage)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
+                } header: {
+                    Text("Health")
+                } footer: {
+                    Text("Erteilte Berechtigungen änderst du in der Health-App unter Profil › Apps.")
                 }
 
-                Section("Datenschutz") {
-                    Label("Keychain", systemImage: "key.fill")
-                    Label("HTTPS", systemImage: "lock.fill")
-                    Label("Lokale Logs", systemImage: "internaldrive")
-                    Label("Keine Analytics", systemImage: "hand.raised.fill")
+                Section {
+                    Toggle("HTTP erlauben", isOn: $settings.allowHTTPForLocalTesting)
+                } header: {
+                    Text("Erweitert")
+                } footer: {
+                    Text("Nur für Tests mit einem Server im lokalen Netz. Ohne HTTPS wird der Zugang unverschlüsselt übertragen.")
+                }
 
-                    Button(role: .destructive) {
-                        clearSensitiveData()
-                    } label: {
-                        Label("Zugangsdaten löschen", systemImage: "trash")
+                Section {
+                    PrivacyRow(title: "Zugang im Schlüsselbund", systemName: "key.fill", tint: .gray)
+                    PrivacyRow(title: "Nur verschlüsselte Verbindungen", systemName: "lock.fill", tint: .blue)
+                    PrivacyRow(title: "Protokoll bleibt auf dem Gerät", systemName: "internaldrive.fill", tint: .indigo)
+                    PrivacyRow(title: "Keine Analysedienste", systemName: "hand.raised.fill", tint: .green)
+                } header: {
+                    Text("Datenschutz")
+                }
+
+                Section {
+                    Button("Zugang löschen", role: .destructive) {
+                        isConfirmingCredentialDeletion = true
+                    }
+                    .disabled(credentialDraft.isEmpty && settings.credentialValue() == nil)
+                    .confirmationDialog(
+                        "Zugang löschen?",
+                        isPresented: $isConfirmingCredentialDeletion,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Zugang löschen", role: .destructive, action: clearSensitiveData)
+                    } message: {
+                        Text("Bis du ihn erneut einträgst, kann nicht mehr synchronisiert werden.")
                     }
                 }
             }
-            .navigationTitle("Server")
+            .navigationTitle("Einstellungen")
             .onAppear {
                 credentialDraft = settings.credentialValue() ?? ""
             }
@@ -88,7 +147,7 @@ struct SettingsView: View {
 
     private func saveAndTestConnection() {
         isTestingConnection = true
-        statusMessage = nil
+        connectionResult = nil
 
         Task {
             do {
@@ -104,12 +163,12 @@ struct SettingsView: View {
                 let status = try await client.fetchStatus()
                 await MainActor.run {
                     settings.detectedUnit = status.glucoseUnit
-                    statusMessage = "Verbunden, Einheit: \(status.glucoseUnit.title)"
+                    connectionResult = .success("Verbunden, Einheit \(status.glucoseUnit.title)")
                     isTestingConnection = false
                 }
             } catch {
                 await MainActor.run {
-                    statusMessage = error.localizedDescription
+                    connectionResult = .failure(error.localizedDescription)
                     isTestingConnection = false
                 }
             }
@@ -121,11 +180,11 @@ struct SettingsView: View {
             do {
                 try await HealthKitSyncService().requestAuthorization(for: settings.selectedDataTypes)
                 await MainActor.run {
-                    statusMessage = "HealthKit-Berechtigungen aktualisiert."
+                    healthMessage = "Berechtigungen aktualisiert."
                 }
             } catch {
                 await MainActor.run {
-                    statusMessage = error.localizedDescription
+                    healthMessage = error.localizedDescription
                 }
             }
         }
@@ -140,9 +199,23 @@ struct SettingsView: View {
         do {
             try settings.clearSensitiveData()
             credentialDraft = ""
-            statusMessage = "Zugangsdaten gelöscht."
+            connectionResult = nil
         } catch {
-            statusMessage = error.localizedDescription
+            connectionResult = .failure(error.localizedDescription)
+        }
+    }
+}
+
+private struct PrivacyRow: View {
+    let title: String
+    let systemName: String
+    let tint: Color
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            SettingsIcon(systemName: systemName, tint: tint)
         }
     }
 }

@@ -8,90 +8,130 @@ struct DashboardView: View {
     @Query(sort: \SyncStatistic.startedAt, order: .reverse) private var statistics: [SyncStatistic]
     @Query(sort: \SyncLogEntry.createdAt, order: .reverse) private var logs: [SyncLogEntry]
 
+    private var isConfigured: Bool {
+        !settings.baseURLString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    statusHeader
-                    statisticsGrid
-                    selectedTypes
-                    latestLogEntries
+            List {
+                statusSection
+
+                if isConfigured {
+                    importedSection
+                    qualitySection
+                    recentEventsSection
                 }
-                .padding()
             }
-            .navigationTitle("Nightscout Sync")
+            .navigationTitle("Übersicht")
         }
     }
 
-    private var statusHeader: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: settings.baseURLString.isEmpty ? "server.rack" : "checkmark.seal.fill")
-                    .foregroundColor(settings.baseURLString.isEmpty ? .secondary : .green)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(settings.baseURLString.isEmpty ? "Nicht verbunden" : "Verbunden")
-                        .font(.headline)
-                    Text(settings.detectedUnit.title)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-            }
+    // MARK: Status
 
-            if let latest = statistics.first {
-                Text("Letzter Sync: \(latest.startedAt.formatted(date: .abbreviated, time: .shortened))")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+    private var statusSection: some View {
+        Section {
+            if isConfigured {
+                HStack(spacing: 12) {
+                    SettingsIcon(systemName: "checkmark", tint: .green)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Mit Nightscout verbunden")
+                            .font(.headline)
+                        Text(serverHost)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+
+                if SyncCoordinator.shared.isRunning {
+                    HStack(spacing: 12) {
+                        ProgressView()
+                        Text("Synchronisiert …")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if let latest = statistics.first {
+                    LabeledContent("Letzter Sync") {
+                        Label {
+                            Text(latest.startedAt, format: .relative(presentation: .named))
+                        } icon: {
+                            Image(systemName: latest.status.symbolName)
+                                .foregroundStyle(latest.status.tint)
+                        }
+                    }
+                } else {
+                    LabeledContent("Letzter Sync", value: "Noch keiner")
+                }
+
+                LabeledContent("Einheit", value: settings.detectedUnit.title)
+            } else {
+                ContentUnavailableView {
+                    Label("Nicht eingerichtet", systemImage: "server.rack")
+                } description: {
+                    Text("Trage unter „Einstellungen“ die Adresse deines Nightscout-Servers und den Zugang ein.")
+                }
             }
         }
-        .padding()
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
-    private var statisticsGrid: some View {
+    private var serverHost: String {
+        let input = settings.baseURLString.trimmingCharacters(in: .whitespacesAndNewlines)
+        let withScheme = input.contains("://") ? input : "https://\(input)"
+        return URL(string: withScheme)?.host() ?? input
+    }
+
+    // MARK: Importiert
+
+    private var importedSection: some View {
         let totals = aggregateStatistics
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-            MetricTile(title: "Glukose", value: totals.glucose, symbolName: "drop.fill")
-            MetricTile(title: "Kohlenhydrate", value: totals.carbs, symbolName: "fork.knife")
-            MetricTile(title: "Bolus", value: totals.bolus, symbolName: "syringe.fill")
-            MetricTile(title: "Basal", value: totals.basal, symbolName: "waveform.path.ecg")
-            MetricTile(title: "Duplikate", value: totals.duplicates, symbolName: "square.on.square")
-            MetricTile(title: "Korrigiert", value: totals.corrected, symbolName: "arrow.triangle.2.circlepath")
+        return Section {
+            ForEach(SyncDataType.allCases) { dataType in
+                LabeledContent {
+                    Text(totals.count(for: dataType), format: .number)
+                        .monospacedDigit()
+                } label: {
+                    Label {
+                        Text(dataType.title)
+                    } icon: {
+                        SettingsIcon(systemName: dataType.symbolName, tint: dataType.tint)
+                    }
+                }
+                .opacity(settings.selectedDataTypes.contains(dataType) ? 1 : 0.5)
+            }
+        } header: {
+            Text("In Health importiert")
+        } footer: {
+            Text("Summe aller Läufe. Ausgegraute Datentypen sind derzeit nicht ausgewählt.")
         }
     }
 
-    private var selectedTypes: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Datentypen")
-                .font(.headline)
-            ForEach(SyncDataType.allCases) { dataType in
-                HStack {
-                    Image(systemName: dataType.symbolName)
-                        .frame(width: 28)
-                    Text(dataType.title)
-                    Spacer()
-                    Image(systemName: settings.selectedDataTypes.contains(dataType) ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(settings.selectedDataTypes.contains(dataType) ? .green : .secondary)
-                }
-                .font(.subheadline)
+    private var qualitySection: some View {
+        let totals = aggregateStatistics
+        return Section("Abgleich") {
+            LabeledContent {
+                Text(totals.duplicates, format: .number).monospacedDigit()
+            } label: {
+                Label("Duplikate übersprungen", systemImage: "square.on.square")
+            }
+            LabeledContent {
+                Text(totals.corrected, format: .number).monospacedDigit()
+            } label: {
+                Label("Korrigiert", systemImage: "arrow.uturn.backward.circle")
             }
         }
-        .padding()
-        .background(.background, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color(.separator), lineWidth: 1)
-        )
     }
 
-    private var latestLogEntries: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Aktuelle Vorgänge")
-                .font(.headline)
+    // MARK: Ereignisse
 
+    private var recentEventsSection: some View {
+        Section("Letzte Ereignisse") {
             if logs.isEmpty {
-                ContentUnavailableView("Keine Logs", systemImage: "list.bullet.rectangle")
-                    .frame(maxWidth: .infinity, minHeight: 120)
+                Text("Noch keine Ereignisse")
+                    .foregroundStyle(.secondary)
             } else {
                 ForEach(logs.prefix(5)) { log in
                     LogRow(entry: log)
@@ -100,42 +140,33 @@ struct DashboardView: View {
         }
     }
 
-    private var aggregateStatistics: (glucose: Int, carbs: Int, bolus: Int, basal: Int, duplicates: Int, corrected: Int) {
-        statistics.reduce((0, 0, 0, 0, 0, 0)) { partial, statistic in
-            (
-                partial.0 + statistic.glucoseImported,
-                partial.1 + statistic.carbsImported,
-                partial.2 + statistic.bolusImported,
-                partial.3 + statistic.basalImported,
-                partial.4 + statistic.skippedDuplicates,
-                partial.5 + statistic.correctedEntries
-            )
+    private var aggregateStatistics: Totals {
+        statistics.reduce(into: Totals()) { totals, statistic in
+            totals.glucose += statistic.glucoseImported
+            totals.carbs += statistic.carbsImported
+            totals.bolus += statistic.bolusImported
+            totals.basal += statistic.basalImported
+            totals.duplicates += statistic.skippedDuplicates
+            totals.corrected += statistic.correctedEntries
         }
     }
-}
 
-private struct MetricTile: View {
-    let title: String
-    let value: Int
-    let symbolName: String
+    private struct Totals {
+        var glucose = 0
+        var carbs = 0
+        var bolus = 0
+        var basal = 0
+        var duplicates = 0
+        var corrected = 0
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: symbolName)
-                .foregroundStyle(.tint)
-            Text(value.formatted())
-                .font(.title2.bold())
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        func count(for dataType: SyncDataType) -> Int {
+            switch dataType {
+            case .glucose: glucose
+            case .carbohydrates: carbs
+            case .bolusInsulin: bolus
+            case .basalInsulin: basal
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.background, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color(.separator), lineWidth: 1)
-        )
     }
 }
 
@@ -143,46 +174,25 @@ struct LogRow: View {
     let entry: SyncLogEntry
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: symbolName)
-                .foregroundStyle(color)
-                .frame(width: 24)
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: entry.level.symbolName)
+                .foregroundStyle(entry.level.tint)
+                .accessibilityLabel(entry.level.title)
+
             VStack(alignment: .leading, spacing: 2) {
-                HStack {
-                    Text(entry.category)
-                        .font(.subheadline.bold())
-                    Spacer()
-                    Text(entry.createdAt.formatted(date: .omitted, time: .shortened))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
                 Text(entry.message)
                     .font(.subheadline)
-                    .foregroundStyle(.primary)
                 if let details = entry.details, !details.isEmpty {
                     Text(details)
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
+                Text("\(entry.category) · \(entry.createdAt.formatted(date: .abbreviated, time: .shortened))")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
             }
         }
-        .padding(.vertical, 6)
-    }
-
-    private var symbolName: String {
-        switch entry.level {
-        case .info: "info.circle"
-        case .warning: "exclamationmark.triangle"
-        case .error: "xmark.octagon"
-        }
-    }
-
-    private var color: Color {
-        switch entry.level {
-        case .info: .blue
-        case .warning: .orange
-        case .error: .red
-        }
+        .accessibilityElement(children: .combine)
     }
 }
