@@ -1,9 +1,27 @@
-.DS_Store
-DerivedData/
-build/
-*.xcuserdata/
+# Xcode-Projekt wird mit XcodeGen aus project.yml erzeugt
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
 *.xcuserstate
 *.moved-aside
+DerivedData/
+build/
+.build/
+
+# Lokale Team-ID
+Config/NS2HealthConfig.local.xcconfig
+
+# fastlane
+fastlane/report.xml
+fastlane/README.md
+fastlane/new_certificate_needed.txt
+artifacts/
+buildlog/
 *.ipa
-*.dSYM.zip
 *.dSYM
+*.dSYM.zip
+*.mobileprovision
+vendor/bundle/
+.bundle/
+
+.DS_Store

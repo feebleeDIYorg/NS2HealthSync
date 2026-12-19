@@ -6,7 +6,7 @@ enum KeychainServiceError: Error {
 }
 
 enum KeychainService {
-    private static let service = "com.local.NightscoutHealthSync.credentials"
+    private static let service = "\(AppConstants.bundleIdentifier).credentials"
 
     static func save(_ value: String, account: String) throws {
         let data = Data(value.utf8)

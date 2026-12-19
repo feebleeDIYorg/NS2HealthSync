@@ -4,13 +4,13 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.local.NightscoutHealthSync.refresh</string>
-		<string>com.local.NightscoutHealthSync.processing</string>
+		<string>$(BACKGROUND_REFRESH_IDENTIFIER)</string>
+		<string>$(BACKGROUND_PROCESSING_IDENTIFIER)</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Nightscout Sync</string>
+	<string>$(MAIN_APP_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,8 +25,14 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSHBackgroundProcessingIdentifier</key>
+	<string>$(BACKGROUND_PROCESSING_IDENTIFIER)</string>
+	<key>NSHBackgroundRefreshIdentifier</key>
+	<string>$(BACKGROUND_REFRESH_IDENTIFIER)</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Nightscout Sync liest Glukose-, Kohlenhydrat- und Insulindaten aus Apple Health, um Duplikate vor dem Import zu erkennen.</string>
 	<key>NSHealthUpdateUsageDescription</key>

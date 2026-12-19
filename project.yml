@@ -1,12 +1,17 @@
+# XcodeGen-Projektbeschreibung. Das Xcode-Projekt wird nicht eingecheckt, sondern mit
+#   xcodegen generate
+# erzeugt (lokal und in der CI).
 name: NightscoutHealthSync
 options:
   minimumXcodeGenVersion: 2.42.0
   deploymentTarget:
     iOS: "18.0"
+  developmentLanguage: de
+configFiles:
+  Debug: Config/NS2HealthConfig.xcconfig
+  Release: Config/NS2HealthConfig.xcconfig
 settings:
   base:
-    MARKETING_VERSION: 0.1.0
-    CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: 6.0
     CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED: YES
 targets:
@@ -21,7 +26,7 @@ targets:
       path: NightscoutHealthSync/Info.plist
       properties:
         CFBundleDevelopmentRegion: "$(DEVELOPMENT_LANGUAGE)"
-        CFBundleDisplayName: Nightscout Sync
+        CFBundleDisplayName: "$(MAIN_APP_DISPLAY_NAME)"
         CFBundleExecutable: "$(EXECUTABLE_NAME)"
         CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)"
         CFBundleInfoDictionaryVersion: "6.0"
@@ -29,12 +34,15 @@ targets:
         CFBundlePackageType: APPL
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
         LSRequiresIPhoneOS: true
         NSHealthShareUsageDescription: Nightscout Sync liest Glukose-, Kohlenhydrat- und Insulindaten aus Apple Health, um Duplikate vor dem Import zu erkennen.
         NSHealthUpdateUsageDescription: Nightscout Sync schreibt Glukose-, Kohlenhydrat- und Insulindaten aus deinem Nightscout-Server in Apple Health.
         BGTaskSchedulerPermittedIdentifiers:
-          - com.local.NightscoutHealthSync.refresh
-          - com.local.NightscoutHealthSync.processing
+          - $(BACKGROUND_REFRESH_IDENTIFIER)
+          - $(BACKGROUND_PROCESSING_IDENTIFIER)
+        NSHBackgroundRefreshIdentifier: $(BACKGROUND_REFRESH_IDENTIFIER)
+        NSHBackgroundProcessingIdentifier: $(BACKGROUND_PROCESSING_IDENTIFIER)
         UIBackgroundModes:
           - fetch
           - processing
@@ -55,12 +63,14 @@ targets:
         com.apple.developer.healthkit.background-delivery: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.local.NightscoutHealthSync
+        PRODUCT_BUNDLE_IDENTIFIER: $(MAIN_APP_BUNDLE_IDENTIFIER)
         PRODUCT_NAME: Nightscout Health Sync
         PRODUCT_MODULE_NAME: NightscoutHealthSync
         INFOPLIST_FILE: NightscoutHealthSync/Info.plist
         CODE_SIGN_ENTITLEMENTS: NightscoutHealthSync/NightscoutHealthSync.entitlements
+        CODE_SIGN_STYLE: Automatic
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   NightscoutHealthSyncTests:
     type: bundle.unit-test
@@ -71,7 +81,7 @@ targets:
       - target: NightscoutHealthSync
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.local.NightscoutHealthSyncTests
+        PRODUCT_BUNDLE_IDENTIFIER: $(MAIN_APP_BUNDLE_IDENTIFIER).Tests
         PRODUCT_MODULE_NAME: NightscoutHealthSyncTests
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Nightscout Health Sync.app/Nightscout Health Sync"

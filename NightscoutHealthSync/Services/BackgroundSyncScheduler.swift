@@ -3,8 +3,21 @@ import Foundation
 import SwiftData
 
 enum AppConstants {
-    static let refreshTaskIdentifier = "com.local.NightscoutHealthSync.refresh"
-    static let processingTaskIdentifier = "com.local.NightscoutHealthSync.processing"
+    /// Die Kennungen werden in Config/NS2HealthConfig.xcconfig aus der Bundle-ID abgeleitet
+    /// und über die Info.plist bereitgestellt, damit sie zu `BGTaskSchedulerPermittedIdentifiers` passen.
+    static let refreshTaskIdentifier = infoValue("NSHBackgroundRefreshIdentifier", fallbackSuffix: "refresh")
+    static let processingTaskIdentifier = infoValue("NSHBackgroundProcessingIdentifier", fallbackSuffix: "processing")
+
+    static var bundleIdentifier: String {
+        Bundle.main.bundleIdentifier ?? "NightscoutHealthSync"
+    }
+
+    private static func infoValue(_ key: String, fallbackSuffix: String) -> String {
+        if let value = Bundle.main.object(forInfoDictionaryKey: key) as? String, !value.isEmpty {
+            return value
+        }
+        return "\(bundleIdentifier).\(fallbackSuffix)"
+    }
 }
 
 private struct SendableBackgroundTask: @unchecked Sendable {
