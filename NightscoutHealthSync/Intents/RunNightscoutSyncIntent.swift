@@ -9,6 +9,9 @@ struct RunNightscoutSyncIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let container = try SharedModelContainer.make()
         let result = await BackgroundSyncRunner.run(trigger: .shortcut, modelContainer: container)
+        if result.status == .skipped {
+            return .result(dialog: "Es läuft bereits ein Sync. Bitte später erneut versuchen.")
+        }
         return .result(dialog: "Importiert: \(result.totalImported), Duplikate: \(result.skippedDuplicates)")
     }
 }

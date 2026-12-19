@@ -59,9 +59,9 @@ struct SyncView: View {
                     Button {
                         runSelectedSync()
                     } label: {
-                        Label(isRunning ? "Läuft" : syncButtonTitle, systemImage: "arrow.triangle.2.circlepath")
+                        Label(isRunning || SyncCoordinator.shared.isRunning ? "Läuft" : syncButtonTitle, systemImage: "arrow.triangle.2.circlepath")
                     }
-                    .disabled(isRunning)
+                    .disabled(isRunning || SyncCoordinator.shared.isRunning)
 
                     if let statusMessage {
                         Text(statusMessage)
@@ -143,6 +143,10 @@ struct SyncView: View {
 
     private func finishRun(_ result: SyncRunResult) {
         isRunning = false
+        guard result.status != .skipped else {
+            statusMessage = "Es läuft bereits ein Sync. Bitte warte, bis er abgeschlossen ist."
+            return
+        }
         statusMessage = "Importiert: \(result.totalImported), Duplikate: \(result.skippedDuplicates), Fehler: \(result.failedEntries)"
         BackgroundSyncScheduler.scheduleAppRefresh(enabled: settings.automaticRefreshEnabled)
         BackgroundSyncScheduler.scheduleProcessing(enabled: settings.automaticRefreshEnabled)
