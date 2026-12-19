@@ -53,6 +53,20 @@ extension SyncRunStatus {
         }
     }
 
+    /// Kurze Erklärung für Status, die nicht selbsterklärend sind.
+    var hint: String? {
+        switch self {
+        case .deferred:
+            "Das iPhone war gesperrt, Health-Daten waren deshalb geschützt. Der nächste Lauf holt alles nach."
+        case .partial:
+            "Einige Einträge konnten nicht übertragen werden. Details im Protokoll."
+        case .failed:
+            "Details im Protokoll."
+        case .success, .skipped:
+            nil
+        }
+    }
+
     var tint: Color {
         switch self {
         case .success: .green

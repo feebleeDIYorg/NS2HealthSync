@@ -55,13 +55,22 @@ struct DashboardView: View {
                 }
 
                 if let latest = statistics.first {
-                    LabeledContent("Letzter Sync") {
-                        Label {
-                            Text(latest.startedAt, format: .relative(presentation: .named))
-                        } icon: {
+                    LabeledContent(
+                        "Letzter Sync",
+                        value: latest.startedAt.formatted(.relative(presentation: .named))
+                    )
+                    LabeledContent("Ergebnis") {
+                        HStack(spacing: 6) {
                             Image(systemName: latest.status.symbolName)
                                 .foregroundStyle(latest.status.tint)
+                                .accessibilityHidden(true)
+                            Text(latest.status.title)
                         }
+                    }
+                    if let hint = latest.status.hint {
+                        Text(hint)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                 } else {
                     LabeledContent("Letzter Sync", value: "Noch keiner")
@@ -105,7 +114,7 @@ struct DashboardView: View {
         } header: {
             Text("In Health importiert")
         } footer: {
-            Text("Summe aller Läufe. Ausgegraute Datentypen sind derzeit nicht ausgewählt.")
+            Text("Neu übertragene Einträge aus allen Läufen. Werte, die schon in Health stehen, zum Beispiel von einer früheren Installation, zählen unter „Abgleich“ als Duplikate. Ausgegraute Datentypen sind nicht ausgewählt.")
         }
     }
 
