@@ -2,8 +2,11 @@
 name: CI
 run-name: CI (${{ github.ref_name }})
 
+# Pushes auf main und Pull Requests. Ein Push auf einen PR-Branch startet keinen zweiten,
+# identischen Lauf, der PR-Trigger deckt ihn ab.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
