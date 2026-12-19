@@ -4,8 +4,6 @@ import SwiftData
 @MainActor
 final class SyncEngine {
     private static let maximumChunkDays = 14
-    private static let initialGapWindow: TimeInterval = 12 * 60 * 60
-    private static let safetyOverlap: TimeInterval = 30 * 60
 
     private let modelContainer: ModelContainer
     private let settings: SyncSettingsSnapshot
@@ -219,7 +217,7 @@ final class SyncEngine {
                 try Task.checkCancellation()
 
                 var stoppedCurrentDataType = false
-                let window = progressWindow(for: dataType, now: now, in: context, logger: logger)
+                let window = await progressWindow(for: dataType, now: now, in: context, logger: logger)
                 upsertProgressAttempt(for: dataType, interval: window, in: context)
 
                 logger.log(
@@ -416,21 +414,93 @@ final class SyncEngine {
         now: Date,
         in context: ModelContext,
         logger: SyncLogger
-    ) -> DateInterval {
+    ) async -> DateInterval {
         let progress = progressRecord(for: dataType, in: context)
-        guard let lastProcessed = progress?.lastFullyProcessedNightscoutDate else {
-            let start = now.addingTimeInterval(-Self.initialGapWindow)
+        let lastProcessed = progress?.lastFullyProcessedNightscoutDate
+
+        // Abgleich mit Apple Health: Nur Einträge dieser App zählen. Schlägt eine Abfrage fehl
+        // (z. B. gesperrtes Gerät), gilt der gespeicherte Fortschritt unverändert.
+        let latestOwnSampleStart = try? await healthKit.latestOwnSampleStartDate(for: dataType)
+        var lastImportedSampleMissing = false
+        if lastProcessed != nil,
+           let lastRecord = latestImportedRecord(for: dataType, in: context),
+           let uuidString = lastRecord.healthKitUUIDString,
+           let uuid = UUID(uuidString: uuidString),
+           let isPresent = try? await healthKit.containsSample(uuid: uuid, dataType: dataType) {
+            lastImportedSampleMissing = !isPresent
+        }
+
+        let resolution = GapWindowResolver.resolve(
+            lastProcessed: lastProcessed,
+            latestOwnHealthSampleStart: latestOwnSampleStart,
+            lastImportedSampleMissing: lastImportedSampleMissing,
+            now: now
+        )
+
+        switch resolution.reason {
+        case .progress:
+            break
+        case .initial:
             logger.log(
                 .info,
                 category: "Sync",
                 "Kein Sync-Fortschritt für \(dataType.title) vorhanden.",
-                details: "Initialfenster: \(start) bis \(now)"
+                details: "Initialfenster: \(resolution.window.start) bis \(now)"
             )
-            return DateInterval(start: start, end: now)
+        case .resumedFromHealth:
+            logger.log(
+                .info,
+                category: "Sync",
+                "Kein Sync-Fortschritt für \(dataType.title) vorhanden, Fortsetzung ab letztem eigenen Health-Eintrag.",
+                details: "Zeitraum: \(resolution.window.start) bis \(now)"
+            )
+        case .healthDataMissing:
+            logger.log(
+                .warning,
+                category: "Sync",
+                "Importierte \(dataType.title)-Daten fehlen in Apple Health, sie werden erneut importiert.",
+                details: "Zeitraum: \(resolution.window.start) bis \(now)"
+            )
         }
 
-        let start = min(lastProcessed.addingTimeInterval(-Self.safetyOverlap), now)
-        return DateInterval(start: start, end: now)
+        if resolution.resetsProgress {
+            resetProgress(for: dataType, to: resolution.window.start, in: context)
+        }
+
+        return resolution.window
+    }
+
+    private func latestImportedRecord(for dataType: SyncDataType, in context: ModelContext) -> ImportedSampleRecord? {
+        let rawValue = dataType.rawValue
+        var descriptor = FetchDescriptor<ImportedSampleRecord>(
+            predicate: #Predicate { record in
+                record.dataTypeRaw == rawValue
+            },
+            sortBy: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
+    }
+
+    /// Setzt den Fortschritt zurück und entfernt die Importvermerke ab diesem Zeitpunkt. Werden die
+    /// Daten erneut importiert, entstehen neue Vermerke. Sonst würde der fehlende Eintrag bei jedem
+    /// Lauf erneut einen Rücksprung auslösen.
+    private func resetProgress(for dataType: SyncDataType, to date: Date, in context: ModelContext) {
+        if let record = progressRecord(for: dataType, in: context) {
+            record.lastFullyProcessedNightscoutDate = date
+            record.updatedAt = Date()
+        }
+
+        let rawValue = dataType.rawValue
+        let descriptor = FetchDescriptor<ImportedSampleRecord>(
+            predicate: #Predicate { record in
+                record.dataTypeRaw == rawValue && record.startDate >= date
+            }
+        )
+        for record in (try? context.fetch(descriptor)) ?? [] {
+            context.delete(record)
+        }
+        try? context.save()
     }
 
     private func progressRecord(for dataType: SyncDataType, in context: ModelContext) -> SyncProgressRecord? {

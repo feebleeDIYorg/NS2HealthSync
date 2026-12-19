@@ -84,6 +84,75 @@ final class HealthKitSyncService {
         return .imported(savedSample.uuid)
     }
 
+    /// Beginn des jüngsten Eintrags, den diese App für den Datentyp in Apple Health geschrieben hat.
+    /// Einträge anderer Apps werden ignoriert. Eigene Einträge sind auch ohne Leserecht sichtbar.
+    func latestOwnSampleStartDate(for dataType: SyncDataType) async throws -> Date? {
+        let sampleType = try quantityType(for: dataType)
+        var predicates = [HKQuery.predicateForObjects(from: HKSource.default())]
+        if let reason = insulinDeliveryReason(for: dataType) {
+            predicates.append(HKQuery.predicateForObjects(
+                withMetadataKey: HKMetadataKeyInsulinDeliveryReason,
+                operatorType: .equalTo,
+                value: reason.rawValue
+            ))
+        }
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
+        let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
+
+        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Date?, Error>) in
+            let query = HKSampleQuery(
+                sampleType: sampleType,
+                predicate: predicate,
+                limit: 1,
+                sortDescriptors: [sort]
+            ) { _, samples, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume(returning: samples?.first?.startDate)
+                }
+            }
+            healthStore.execute(query)
+        }
+    }
+
+    /// Ist der Eintrag mit dieser UUID noch in Apple Health vorhanden?
+    func containsSample(uuid: UUID, dataType: SyncDataType) async throws -> Bool {
+        let sampleType = try quantityType(for: dataType)
+        let predicate = HKQuery.predicateForObject(with: uuid)
+
+        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
+            let query = HKSampleQuery(
+                sampleType: sampleType,
+                predicate: predicate,
+                limit: 1,
+                sortDescriptors: nil
+            ) { _, samples, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume(returning: !(samples ?? []).isEmpty)
+                }
+            }
+            healthStore.execute(query)
+        }
+    }
+
+    private func quantityType(for dataType: SyncDataType) throws -> HKQuantityType {
+        guard let type = try healthTypes(for: [dataType]).first as? HKQuantityType else {
+            throw HealthKitSyncError.unavailable
+        }
+        return type
+    }
+
+    private func insulinDeliveryReason(for dataType: SyncDataType) -> HKInsulinDeliveryReason? {
+        switch dataType {
+        case .bolusInsulin: .bolus
+        case .basalInsulin: .basal
+        case .glucose, .carbohydrates: nil
+        }
+    }
+
     private func healthTypes(for dataTypes: Set<SyncDataType>) throws -> Set<HKSampleType> {
         var identifiers = Set<HKQuantityTypeIdentifier>()
         for dataType in dataTypes {
