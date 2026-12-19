@@ -6,56 +6,68 @@ struct LogsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \SyncLogEntry.createdAt, order: .reverse) private var logs: [SyncLogEntry]
     @Query(sort: \SyncStatistic.startedAt, order: .reverse) private var statistics: [SyncStatistic]
+    @State private var isConfirmingDeletion = false
+
+    private var isEmpty: Bool {
+        logs.isEmpty && statistics.isEmpty
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                if statistics.isEmpty && logs.isEmpty {
-                    ContentUnavailableView("Keine Vorgänge", systemImage: "list.bullet.rectangle")
-                } else {
-                    Section("Statistik") {
+                if !statistics.isEmpty {
+                    Section("Läufe") {
                         ForEach(statistics.prefix(20)) { statistic in
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Text(statistic.trigger.title)
-                                        .font(.headline)
-                                    Spacer()
-                                    Text(statistic.startedAt.formatted(date: .abbreviated, time: .shortened))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Text("Importiert: \(statistic.totalImported) · Duplikate: \(statistic.skippedDuplicates) · Korrigiert: \(statistic.correctedEntries) · Fehler: \(statistic.failedEntries)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
+                            StatisticRow(statistic: statistic)
                         }
                     }
+                }
 
-                    Section("Logs") {
+                if !logs.isEmpty {
+                    Section("Ereignisse") {
                         ForEach(logs) { log in
                             LogRow(entry: log)
                         }
                     }
                 }
             }
-            .navigationTitle("Logs")
+            .overlay {
+                if isEmpty {
+                    ContentUnavailableView(
+                        "Noch keine Einträge",
+                        systemImage: "list.bullet.rectangle.portrait",
+                        description: Text("Hier erscheinen die Sync-Läufe und ihre Ereignisse.")
+                    )
+                }
+            }
+            .navigationTitle("Protokoll")
             .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     ShareLink(
                         item: LogExportFile(logs: logs, statistics: statistics),
-                        preview: SharePreview("Nightscout Sync Logs")
+                        preview: SharePreview("Nightscout Sync Protokoll")
                     ) {
-                        Image(systemName: "square.and.arrow.up")
+                        Label("Als CSV teilen", systemImage: "square.and.arrow.up")
                     }
-                    .disabled(logs.isEmpty && statistics.isEmpty)
-
-                    Button(role: .destructive) {
-                        clearLogs()
-                    } label: {
-                        Image(systemName: "trash")
-                    }
-                    .disabled(logs.isEmpty && statistics.isEmpty)
+                    .disabled(isEmpty)
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .destructive) {
+                        isConfirmingDeletion = true
+                    } label: {
+                        Label("Protokoll löschen", systemImage: "trash")
+                    }
+                    .disabled(isEmpty)
+                }
+            }
+            .confirmationDialog(
+                "Protokoll löschen?",
+                isPresented: $isConfirmingDeletion,
+                titleVisibility: .visible
+            ) {
+                Button("Protokoll löschen", role: .destructive, action: clearLogs)
+            } message: {
+                Text("Alle Läufe und Ereignisse werden von diesem Gerät entfernt. Die Daten in Health bleiben erhalten.")
             }
         }
     }
@@ -64,6 +76,34 @@ struct LogsView: View {
         logs.forEach(modelContext.delete)
         statistics.forEach(modelContext.delete)
         try? modelContext.save()
+    }
+}
+
+private struct StatisticRow: View {
+    let statistic: SyncStatistic
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(statistic.trigger.title)
+                        .font(.headline)
+                    Spacer()
+                    Text(statistic.startedAt.formatted(date: .abbreviated, time: .shortened))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Text("\(statistic.totalImported) importiert · \(statistic.skippedDuplicates) Duplikate · \(statistic.correctedEntries) korrigiert · \(statistic.failedEntries) Fehler")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+        } icon: {
+            Image(systemName: statistic.status.symbolName)
+                .foregroundStyle(statistic.status.tint)
+                .accessibilityLabel(statistic.status.title)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

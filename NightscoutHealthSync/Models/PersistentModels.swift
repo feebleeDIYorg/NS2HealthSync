@@ -71,6 +71,10 @@ final class SyncStatistic {
         SyncTrigger(rawValue: triggerRaw) ?? .manual
     }
 
+    var status: SyncRunStatus {
+        SyncRunStatus(rawValue: statusRaw) ?? .success
+    }
+
     var totalImported: Int {
         glucoseImported + carbsImported + bolusImported + basalImported
     }
